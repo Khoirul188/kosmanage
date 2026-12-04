@@ -46,3 +46,12 @@ body {
 @layer base {
   *, ::before, ::after { border-color: #e2e8f0; }
 }
+
+/* Tema biru khusus area admin. Website publik tetap hijau. */
+.theme-admin {
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-900: #172554;
+}

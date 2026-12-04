@@ -1,9 +1,12 @@
-import PageHeader from "@/components/admin/PageHeader";
+import Link from "next/link";
+import { Activity, CalendarDays, Home, Users } from "lucide-react";
+import PropertyCard from "@/components/admin/PropertyCard";
+import SidePanels from "@/components/admin/SidePanels";
 import StatCard from "@/components/admin/StatCard";
 import DataTable from "@/components/admin/DataTable";
 import FinanceChart from "@/components/admin/FinanceChart";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { applications, expenses, payments, rooms, tenants } from "@/lib/data";
+import { applications, expenses, payments, rentals, rooms, tenants } from "@/lib/data";
 import { rupiah, tanggal } from "@/lib/format";
 
 export default function DashboardPage() {
@@ -15,18 +18,41 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageHeader title="Dashboard" />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard label="Total Kamar" value={rooms.length} />
-        <StatCard label="Kamar Tersedia" value={count("available")} />
-        <StatCard label="Kamar Terisi" value={count("occupied")} />
-        <StatCard label="Dalam Perawatan" value={count("maintenance")} />
-        <StatCard label="Penghuni Aktif" value={tenants.filter((t) => t.active).length} />
-        <StatCard label="Pengajuan Menunggu" value={pending} />
-        <StatCard label="Pendapatan Bulan Ini" value={rupiah(income)} />
-        <StatCard label="Pengeluaran Bulan Ini" value={rupiah(cost)} />
-        <StatCard label="Pendapatan Bersih" value={rupiah(income - cost)} />
+      <div>
+        <h1 className="text-2xl font-bold">Ringkasan Dashboard</h1>
+        <p className="text-sm text-slate-600">Selamat datang kembali! Berikut kondisi kos Anda.</p>
       </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Total Kamar" value={rooms.length} note={`${count("available")} tersedia`} icon={Home} tone="blue" />
+        <StatCard label="Penghuni Aktif" value={tenants.filter((t) => t.active).length} note={`${count("occupied")} kamar terisi`} icon={Users} tone="green" />
+        <StatCard label="Pendapatan Bulan Ini" value={rupiah(income)} note="Hanya yang terverifikasi" icon={CalendarDays} tone="purple" />
+        <StatCard label="Pengajuan Menunggu" value={pending} note="Perlu ditinjau" icon={Activity} tone="orange" />
+      </div>
+
+      <dl className="card grid gap-4 p-4 sm:grid-cols-3">
+        {[["Dalam Perawatan", `${count("maintenance")} kamar`], ["Pengeluaran Bulan Ini", rupiah(cost)], ["Pendapatan Bersih", rupiah(income - cost)]].map(([k, v]) => (
+          <div key={k}><dt className="text-sm text-slate-500">{k}</dt><dd className="text-lg font-bold">{v}</dd></div>
+        ))}
+      </dl>
+
+      <div className="grid items-start gap-6 xl:grid-cols-3">
+        <section className="space-y-4 xl:col-span-2">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl font-bold">Kamar</h2>
+            <Link href="/admin/kamar" className="btn-primary">Kelola Kamar</Link>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            {rooms.slice(0, 4).map((room) => {
+              const rental = rentals.find((r) => r.room === room.number && r.status === "active");
+              return <PropertyCard key={room.id} room={room} tenant={rental?.tenant} dueDay={rental?.dueDay} />;
+            })}
+          </div>
+        </section>
+        <SidePanels />
+      </div>
+
+      <h2 className="text-lg font-bold">Pendapatan dan Pengeluaran</h2>
       <FinanceChart />
       <h2 className="text-lg font-bold">Pembayaran Belum Lunas</h2>
       <DataTable headers={["Kode", "Penghuni", "Periode", "Nominal", "Status"]}

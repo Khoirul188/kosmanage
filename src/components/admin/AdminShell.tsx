@@ -25,16 +25,22 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const current = menu.find(([slug]) => path === `/admin/${slug}`)?.[1] ?? "";
 
   return (
-    <div className="min-h-screen lg:flex">
-      <aside className={`${open ? "block" : "hidden"} fixed inset-y-0 z-30 w-60 overflow-y-auto bg-brand-900 p-4 text-brand-100 lg:sticky lg:top-0 lg:block lg:h-screen`}>
-        <p className="mb-6 text-xl font-bold text-white">KosManage</p>
-        <nav className="space-y-1">
-          {menu.map(([slug, label, Icon]) => (
-            <Link key={slug} href={`/admin/${slug}`} onClick={() => setOpen(false)}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${path === `/admin/${slug}` ? "bg-brand-600 text-white" : "hover:bg-white/10"}`}>
-              <Icon className="h-4 w-4" /> {label}
-            </Link>
-          ))}
+    <div className="theme-admin min-h-screen bg-slate-50 lg:flex">
+      <aside className={`${open ? "block" : "hidden"} fixed inset-y-0 z-30 w-60 shrink-0 overflow-y-auto border-r border-slate-200 bg-white lg:sticky lg:top-0 lg:block lg:h-screen`}>
+        <div className="border-b p-5">
+          <p className="text-xl font-bold">KosManage</p>
+          <p className="text-xs text-slate-500">Dashboard Pengelola</p>
+        </div>
+        <nav className="py-4">
+          {menu.map(([slug, label, Icon]) => {
+            const active = path === `/admin/${slug}`;
+            return (
+              <Link key={slug} href={`/admin/${slug}`} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined}
+                className={`flex items-center gap-3 border-r-2 px-5 py-2.5 text-sm font-medium ${active ? "border-brand-600 bg-brand-50 text-brand-700" : "border-transparent text-slate-600 hover:bg-slate-50"}`}>
+                <Icon className="h-4 w-4" /> {label}
+              </Link>
+            );
+          })}
         </nav>
       </aside>
       {open && <button aria-label="Tutup menu" className="fixed inset-0 z-20 bg-black/40 lg:hidden" onClick={() => setOpen(false)} />}

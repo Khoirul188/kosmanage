@@ -6,7 +6,7 @@ import Field from "@/components/ui/Field";
 export default function LoginPage() {
   const router = useRouter();
   return (
-    <main className="flex min-h-screen items-center justify-center bg-brand-900 p-4">
+    <main className="theme-admin flex min-h-screen items-center justify-center bg-brand-900 p-4">
       <form className="card w-full max-w-sm space-y-4 p-6"
         onSubmit={(e) => { e.preventDefault(); router.push("/admin/dashboard"); }}>
         <h1 className="text-2xl font-bold">Login Admin</h1>
