@@ -24,9 +24,9 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total Kamar" value={rooms.length} note={`${count("available")} tersedia`} icon={Home} tone="blue" />
+        <StatCard label="Total Kamar" value={rooms.length} note={`${count("available")} tersedia`} icon={Home} tone="brand" />
         <StatCard label="Penghuni Aktif" value={tenants.filter((t) => t.active).length} note={`${count("occupied")} kamar terisi`} icon={Users} tone="green" />
-        <StatCard label="Pendapatan Bulan Ini" value={rupiah(income)} note="Hanya yang terverifikasi" icon={CalendarDays} tone="purple" />
+        <StatCard label="Pendapatan Bulan Ini" value={rupiah(income)} note="Hanya yang terverifikasi" icon={CalendarDays} tone="lime" />
         <StatCard label="Pengajuan Menunggu" value={pending} note="Perlu ditinjau" icon={Activity} tone="orange" />
       </div>
 

@@ -16,7 +16,7 @@ export default function RoomCard({ room }: { room: Room }) {
     <article className="flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white transition hover:shadow-xl">
       <div className="relative">
         <PhotoPlaceholder label={`Foto kamar ${room.number}`} src={room.image} className="h-52" />
-        <span className="absolute bottom-3 left-3 rounded-full bg-white p-1"><StatusBadge status={room.status} /></span>
+        <span className="absolute bottom-3 left-3"><StatusBadge status={room.status} /></span>
       </div>
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div>

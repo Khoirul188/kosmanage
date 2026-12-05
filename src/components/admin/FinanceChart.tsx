@@ -14,7 +14,7 @@ export default function FinanceChart() {
           <YAxis tickFormatter={(v) => `${v / 1000}rb`} />
           <Tooltip formatter={(v) => rupiah(Number(v))} />
           <Legend />
-          <Bar dataKey="income" name="Pendapatan" fill="#2563eb" />
+          <Bar dataKey="income" name="Pendapatan" fill="#047857" />
           <Bar dataKey="expense" name="Pengeluaran" fill="#f59e0b" />
         </BarChart>
       </ResponsiveContainer>

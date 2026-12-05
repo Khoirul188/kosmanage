@@ -57,12 +57,3 @@ body {
 @utility bg-stripes {
   background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgb(4 120 87 / 0.09) 14px 15px);
 }
-
-/* Tema biru khusus area admin. Website publik tetap hijau. */
-.theme-admin {
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
-  --color-brand-900: #172554;
-}

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -25,11 +26,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const current = menu.find(([slug]) => path === `/admin/${slug}`)?.[1] ?? "";
 
   return (
-    <div className="theme-admin min-h-screen bg-slate-50 lg:flex">
+    <div className="min-h-screen bg-slate-50 lg:flex">
       <aside className={`${open ? "block" : "hidden"} fixed inset-y-0 z-30 w-60 shrink-0 overflow-y-auto border-r border-slate-200 bg-white lg:sticky lg:top-0 lg:block lg:h-screen`}>
         <div className="border-b p-5">
-          <p className="text-xl font-bold">KosManage</p>
-          <p className="text-xs text-slate-500">Dashboard Pengelola</p>
+          <Image src="/logo-kosan.svg" alt="Logo Kosan" width={140} height={42} loading="eager" unoptimized />
+          <p className="mt-1 text-xs text-slate-500">Dashboard Pengelola</p>
         </div>
         <nav className="py-4">
           {menu.map(([slug, label, Icon]) => {

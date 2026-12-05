@@ -1,14 +1,14 @@
 import type { LucideIcon } from "lucide-react";
 
 const tones = {
-  blue: "bg-blue-500",
-  green: "bg-green-500",
-  purple: "bg-purple-500",
-  orange: "bg-orange-500",
+  brand: "bg-brand-600",
+  green: "bg-teal-500",
+  lime: "bg-lime-600",
+  orange: "bg-amber-500",
 };
 
 // icon, note, dan tone bersifat opsional agar halaman Laporan tetap bisa memakai kartu ini
-export default function StatCard({ label, value, note, icon: Icon, tone = "blue" }: {
+export default function StatCard({ label, value, note, icon: Icon, tone = "brand" }: {
   label: string; value: React.ReactNode; note?: string; icon?: LucideIcon; tone?: keyof typeof tones;
 }) {
   return (

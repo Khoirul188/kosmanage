@@ -5,7 +5,7 @@ import { rupiah, tanggal } from "@/lib/format";
 
 // Aktivitas disusun dari data pengajuan, pembayaran, dan pengeluaran
 const activities = [
-  ...applications.map((a) => ({ id: `a${a.id}`, date: a.date, text: `Pengajuan baru dari ${a.name} (kamar ${a.room})`, Icon: Inbox, tone: "bg-blue-100 text-blue-600" })),
+  ...applications.map((a) => ({ id: `a${a.id}`, date: a.date, text: `Pengajuan baru dari ${a.name} (kamar ${a.room})`, Icon: Inbox, tone: "bg-brand-100 text-brand-700" })),
   ...payments.map((p) => ({ id: `p${p.id}`, date: p.date, text: `Pembayaran ${p.code} dicatat untuk ${p.tenant}`, Icon: Receipt, tone: "bg-green-100 text-green-600" })),
   ...expenses.map((e) => ({ id: `e${e.id}`, date: e.date, text: `Pengeluaran ${e.category} ${rupiah(e.amount)}`, Icon: Wallet, tone: "bg-orange-100 text-orange-600" })),
 ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
