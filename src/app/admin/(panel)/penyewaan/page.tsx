@@ -19,11 +19,21 @@ export default function RentalsPage() {
   return (
     <>
       <PageHeader title="Penyewaan" action={<Modal label="+ Buat Penyewaan" title="Buat Penyewaan"><DemoForm fields={fields} /></Modal>} />
-      <DataTable headers={["Penghuni", "Kamar", "Periode", "Harga/bulan", "Total", "Jatuh Tempo", "Status"]}
+      <DataTable headers={["Penghuni", "Kamar", "Periode", "Harga/bulan", "Total", "Jatuh Tempo", "Status", "Aksi"]}
         rows={rentals.map((r) => ({
           key: r.id, search: `${r.tenant} ${r.room}`,
           cells: [r.tenant, r.room, `${tanggal(r.start)} - ${tanggal(r.end)}`, rupiah(r.price), rupiah(r.price * r.months),
-            `Tanggal ${r.dueDay}`, <StatusBadge key="s" status={r.status} />],
+            `Tanggal ${r.dueDay}`, <StatusBadge key="s" status={r.status} />,
+            r.status === "active" ? (
+              <Modal key="a" label="Ubah" title={`Ubah penyewaan ${r.tenant}`} triggerClass="btn-outline">
+                <DemoForm submit="Simpan Perubahan" fields={[
+                  { label: "Tanggal akhir (ubah untuk memperpanjang)", type: "date", value: r.end, required: true },
+                  { label: "Tanggal jatuh tempo (1-28)", type: "number", value: String(r.dueDay), required: true },
+                  { label: "Status", options: ["Aktif", "Selesai", "Dibatalkan"] },
+                  { label: "Catatan perubahan", type: "textarea" },
+                ]} />
+              </Modal>
+            ) : "-"],
         }))} />
     </>
   );

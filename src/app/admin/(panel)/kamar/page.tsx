@@ -1,42 +1,43 @@
 import PageHeader from "@/components/admin/PageHeader";
 import DataTable from "@/components/admin/DataTable";
 import Modal from "@/components/admin/Modal";
-import DemoForm from "@/components/admin/DemoForm";
+import DemoForm, { type FieldDef } from "@/components/admin/DemoForm";
+import RowActions from "@/components/admin/RowActions";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { rooms } from "@/lib/data";
+import { facilities, rooms, type Room } from "@/lib/data";
 import { rupiah } from "@/lib/format";
 
-const fields = [
-  { label: "Nomor kamar", required: true },
-  { label: "Tipe", required: true },
-  { label: "Ukuran" },
-  { label: "Harga bulanan (Rp)", type: "number", required: true },
-  { label: "Status", options: ["Tersedia", "Perawatan"] },
-  { label: "Deskripsi", type: "textarea" },
-  { label: "Foto kamar", type: "file" },
-];
+const statusLabel = { available: "Tersedia", occupied: "Terisi", maintenance: "Perawatan" };
+
+// Satu daftar kolom untuk Tambah dan Ubah, agar isinya selalu sama
+function roomFields(room?: Room): FieldDef[] {
+  return [
+    { label: "Nomor kamar", value: room?.number, required: true },
+    { label: "Tipe", value: room?.type, required: true },
+    { label: "Ukuran", value: room?.size },
+    { label: "Harga bulanan (Rp)", type: "number", value: room && String(room.price), required: true },
+    // "Terisi" ditentukan oleh penyewaan aktif, jadi tidak dipilih manual
+    {
+      label: "Status",
+      options: room?.status === "occupied" ? ["Terisi"] : ["Tersedia", "Perawatan"],
+      value: room && statusLabel[room.status],
+    },
+    { label: "Deskripsi", type: "textarea", value: room?.description },
+    { label: "Fasilitas", type: "checkboxes", options: facilities.map((f) => f.name), checked: room?.facilities },
+    { label: room ? "Tambah atau ganti foto (opsional)" : "Foto kamar", type: "file" },
+  ];
+}
 
 export default function AdminRoomsPage() {
   return (
     <>
-      <PageHeader title="Kamar" action={<Modal label="+ Tambah Kamar" title="Tambah Kamar"><DemoForm fields={fields} /></Modal>} />
-      <DataTable headers={["Nomor", "Tipe", "Harga", "Status", "Aksi"]}
+      <PageHeader title="Kamar" action={<Modal label="+ Tambah Kamar" title="Tambah Kamar"><DemoForm fields={roomFields()} /></Modal>} />
+      <DataTable headers={["Nomor", "Tipe", "Ukuran", "Harga", "Status", "Aksi"]}
         rows={rooms.map((r) => ({
           key: r.id, search: `${r.number} ${r.type}`,
-          cells: [r.number, r.type, rupiah(r.price), <StatusBadge key="s" status={r.status} />,
-            <div key="a" className="flex gap-2">
-              <Modal label="Ubah" title={`Ubah Kamar ${r.number}`} triggerClass="btn-outline">
-                <DemoForm fields={[
-                  { label: "Nomor kamar", value: r.number, required: true },
-                  { label: "Tipe", value: r.type, required: true },
-                  { label: "Harga bulanan (Rp)", type: "number", value: String(r.price), required: true },
-                ]} />
-              </Modal>
-              <Modal label="Hapus" title={`Hapus Kamar ${r.number}?`} triggerClass="btn-danger">
-                <p className="text-sm">Kamar dengan penyewaan aktif tidak boleh dihapus.</p>
-                <DemoForm fields={[]} submit="Ya, hapus" />
-              </Modal>
-            </div>],
+          cells: [r.number, r.type, r.size, rupiah(r.price), <StatusBadge key="s" status={r.status} />,
+            <RowActions key="a" name={`Kamar ${r.number}`} fields={roomFields(r)}
+              deleteBlocked={r.status === "occupied" ? "Kamar masih memiliki penyewaan aktif. Selesaikan penyewaan terlebih dahulu." : undefined} />],
         }))} />
     </>
   );
