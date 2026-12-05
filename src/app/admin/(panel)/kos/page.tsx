@@ -1,9 +1,12 @@
 import Link from "next/link";
 import PageHeader from "@/components/admin/PageHeader";
-import DemoForm from "@/components/admin/DemoForm";
-import { kos } from "@/lib/data";
+import ActionForm from "@/components/admin/ActionForm";
+import { getKos } from "@/lib/admin/db";
+import { saveKos } from "@/lib/admin/property-actions";
 
-export default function PropertyPage() {
+export default async function PropertyPage() {
+  const kos = await getKos();
+  const v = (value: unknown) => (value == null ? "" : String(value));
   return (
     <>
       <PageHeader title="Data Kos" />
@@ -11,18 +14,18 @@ export default function PropertyPage() {
         Foto, logo, dan teks website diatur di <Link href="/admin/pengaturan" className="font-semibold text-brand-600 underline">Pengaturan</Link>.
       </p>
       <div className="card max-w-2xl p-5">
-        <DemoForm fields={[
-          { label: "Nama kos", value: kos.name, required: true },
-          { label: "Slug", value: "kosan", required: true },
-          { label: "Deskripsi singkat (tampil di hero)", type: "textarea", value: kos.description },
-          { label: "Alamat", type: "textarea", value: kos.address, required: true },
-          { label: "Kota", value: kos.city },
-          { label: "Nomor WhatsApp (format 62xxx)", type: "tel", value: kos.whatsapp, required: true },
-          { label: "Email", type: "email", value: kos.email },
-          { label: "Latitude", value: kos.latitude },
-          { label: "Longitude", value: kos.longitude },
-          { label: "Tautan Google Maps", type: "url", value: kos.mapLink },
-          { label: "Tampilkan di website", options: ["Ya", "Tidak"] },
+        <ActionForm action={saveKos} fields={[
+          { name: "name", label: "Nama kos", value: v(kos?.name), required: true },
+          { name: "slug", label: "Slug", value: v(kos?.slug), required: true },
+          { name: "description", label: "Deskripsi singkat (tampil di hero)", type: "textarea", value: v(kos?.description) },
+          { name: "address", label: "Alamat", type: "textarea", value: v(kos?.address), required: true },
+          { name: "city", label: "Kota", value: v(kos?.city) },
+          { name: "phone", label: "Nomor WhatsApp", type: "tel", value: v(kos?.phone), required: true },
+          { name: "email", label: "Email", type: "email", value: v(kos?.email) },
+          { name: "latitude", label: "Latitude (contoh: -6.7845)", value: v(kos?.latitude) },
+          { name: "longitude", label: "Longitude (contoh: 110.8660)", value: v(kos?.longitude) },
+          { name: "map_link", label: "Tautan Google Maps", type: "url", value: v(kos?.map_link) },
+          { name: "published", label: "Tampilkan di website", options: ["Ya", "Tidak"], value: kos?.is_published ? "Ya" : "Tidak" },
         ]} />
       </div>
     </>

@@ -87,6 +87,7 @@ export const getSite = cache(async () => {
       rules: text("rules"),
     },
     photos: {
+      logo: imageUrl(text("logo_image")),
       hero: imageUrl(text("hero_image")),
       about: imageUrl(text("about_image")),
       gallery: (check(imageRows) ?? []).map((g) => ({ label: g.label as string, src: imageUrl(g.storage_path) })),

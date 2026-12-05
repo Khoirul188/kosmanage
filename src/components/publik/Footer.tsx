@@ -2,12 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Site } from "@/lib/public-data";
 
-export default function Footer({ kos }: { kos: Site["kos"] }) {
+export default function Footer({ kos, logo }: { kos: Site["kos"]; logo: string }) {
   return (
     <footer className="bg-brand-900 text-brand-100">
       <div className="container-page grid gap-8 py-12 text-sm md:grid-cols-3">
         <div className="space-y-3">
-          <Image src="/logo-kosan-putih.svg" alt={`Logo ${kos.name}`} width={148} height={44} unoptimized />
+          <Image src={logo || "/logo-kosan-putih.svg"} alt={`Logo ${kos.name}`} width={148} height={44} unoptimized
+            className={`h-11 w-auto object-contain ${logo ? "rounded-md bg-white p-1" : ""}`} />
           <p>{kos.address}</p>
         </div>
         <div>

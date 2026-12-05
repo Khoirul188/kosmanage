@@ -15,13 +15,13 @@ const links = [
   ["/#kontak", "Kontak"],
 ];
 
-export default function Navbar({ name, whatsapp }: { name: string; whatsapp: string }) {
+export default function Navbar({ name, whatsapp, logo }: { name: string; whatsapp: string; logo: string }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-20 border-b border-slate-100 bg-white/95 backdrop-blur">
       <nav className="container-page flex h-20 items-center justify-between">
         <Link href="/" onClick={() => setOpen(false)}>
-          <Image src="/logo-kosan.svg" alt={`Logo ${name}`} width={148} height={44} loading="eager" unoptimized />
+          <Image src={logo || "/logo-kosan.svg"} alt={`Logo ${name}`} width={148} height={44} loading="eager" unoptimized className="h-11 w-auto object-contain" />
         </Link>
         <button className="lg:hidden" onClick={() => setOpen(!open)} aria-label="Buka menu" aria-expanded={open}>
           {open ? <X /> : <Menu />}

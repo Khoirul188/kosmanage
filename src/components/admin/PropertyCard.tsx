@@ -8,7 +8,7 @@ export default function PropertyCard({ room, tenant, dueDay }: { room: Room; ten
   return (
     <article className="card overflow-hidden shadow-md">
       <div className="relative">
-        <PhotoPlaceholder label={`Foto kamar ${room.number}`} className="h-40" />
+        <PhotoPlaceholder label={`Foto kamar ${room.number}`} src={room.image} className="h-40" />
         <span className="absolute right-3 top-3"><StatusBadge status={room.status} /></span>
       </div>
       <div className="space-y-2 p-4 text-sm text-slate-600">

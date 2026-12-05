@@ -1,28 +1,43 @@
 import PageHeader from "@/components/admin/PageHeader";
 import DataTable from "@/components/admin/DataTable";
 import Modal from "@/components/admin/Modal";
-import DemoForm, { type FieldDef } from "@/components/admin/DemoForm";
-import RowActions from "@/components/admin/RowActions";
-import { facilities } from "@/lib/data";
+import ActionForm, { type FieldDef } from "@/components/admin/ActionForm";
+import ActionButton from "@/components/admin/ActionButton";
 import FacilityIcon from "@/components/ui/FacilityIcon";
+import { requireAdmin } from "@/lib/admin/auth";
+import { unwrap } from "@/lib/admin/db";
+import { deleteFacility, saveFacility } from "@/lib/admin/property-actions";
 
-function facilityFields(f?: (typeof facilities)[number]): FieldDef[] {
+type Facility = { id: string; name: string; scope: string; description: string; icon: string };
+
+function facilityFields(f?: Facility): FieldDef[] {
   return [
-    { label: "Nama fasilitas", value: f?.name, required: true },
-    { label: "Cakupan", options: ["Umum", "Kamar"], value: f?.scope },
-    { label: "Deskripsi", type: "textarea", value: f?.description },
-    { label: "Ikon", type: "icon", value: f?.icon },
+    { name: "name", label: "Nama fasilitas", value: f?.name, required: true },
+    { name: "scope", label: "Cakupan", value: f?.scope, options: [{ value: "umum", label: "Umum" }, { value: "kamar", label: "Kamar" }] },
+    { name: "description", label: "Deskripsi", type: "textarea", value: f?.description },
+    { name: "icon", label: "Ikon", type: "icon", value: f?.icon },
   ];
 }
 
-export default function AdminFacilitiesPage() {
+export default async function AdminFacilitiesPage() {
+  const { db } = await requireAdmin();
+  const list = (unwrap(await db.from("facilities").select("*").order("name")) ?? []) as Facility[];
   return (
     <>
-      <PageHeader title="Fasilitas" action={<Modal label="+ Tambah" title="Tambah Fasilitas"><DemoForm fields={facilityFields()} /></Modal>} />
+      <PageHeader title="Fasilitas" action={
+        <Modal label="+ Tambah" title="Tambah Fasilitas"><ActionForm action={saveFacility.bind(null, null)} fields={facilityFields()} reset /></Modal>
+      } />
       <DataTable headers={["Ikon", "Nama", "Cakupan", "Deskripsi", "Aksi"]}
-        rows={facilities.map((f) => ({
-          key: f.name, search: f.name,
-          cells: [<FacilityIcon key="i" name={f.icon} />, f.name, f.scope, f.description, <RowActions key="a" name={f.name} fields={facilityFields(f)} />],
+        rows={list.map((f) => ({
+          key: f.id, search: f.name,
+          cells: [<FacilityIcon key="i" name={f.icon} />, f.name, f.scope === "umum" ? "Umum" : "Kamar", f.description,
+            <div key="a" className="flex gap-2">
+              <Modal label="Ubah" title={`Ubah ${f.name}`} triggerClass="btn-outline">
+                <ActionForm action={saveFacility.bind(null, f.id)} fields={facilityFields(f)} submit="Simpan Perubahan" />
+              </Modal>
+              <ActionButton label="Hapus" className="btn-danger" confirm={`Hapus fasilitas ${f.name}? Fasilitas ini juga lepas dari semua kamar.`}
+                action={deleteFacility.bind(null, f.id)} />
+            </div>],
         }))} />
     </>
   );

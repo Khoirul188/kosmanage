@@ -22,11 +22,11 @@ export default async function PublicLayout({ children }: { children: React.React
 
   return (
     <div className="bg-white font-['Plus_Jakarta_Sans_Variable',system-ui,sans-serif]">
-      {site && <Navbar name={site.kos.name} whatsapp={site.kos.whatsapp} />}
+      {site && <Navbar name={site.kos.name} whatsapp={site.kos.whatsapp} logo={site.photos.logo} />}
       <main className="min-h-[60vh]">
         {site === null ? <p className="container-page py-24 text-center">Website sedang disiapkan.</p> : children}
       </main>
-      {site && <Footer kos={site.kos} />}
+      {site && <Footer kos={site.kos} logo={site.photos.logo} />}
     </div>
   );
 }
