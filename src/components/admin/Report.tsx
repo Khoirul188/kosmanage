@@ -3,6 +3,7 @@
 import { useState } from "react";
 import StatCard from "./StatCard";
 import DataTable from "./DataTable";
+import ExportButtons from "./ExportButtons";
 import Field from "@/components/ui/Field";
 import { expenses, payments, rooms } from "@/lib/data";
 import { rupiah, tanggal } from "@/lib/format";
@@ -29,6 +30,7 @@ export default function Report() {
         <Field label="Dari tanggal"><input type="date" className="input" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
         <Field label="Sampai tanggal"><input type="date" className="input" value={to} onChange={(e) => setTo(e.target.value)} /></Field>
       </div>
+      <ExportButtons data={{ from, to, income, expense: cost, occupancy, rows }} />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Pendapatan" value={rupiah(income)} />
         <StatCard label="Pengeluaran" value={rupiah(cost)} />
