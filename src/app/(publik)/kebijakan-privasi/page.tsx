@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { content } from "@/lib/data";
+import { requireSite } from "@/lib/public-data";
 
 export const metadata: Metadata = { title: "Peraturan & Kebijakan" };
 
 const lines = (text: string) => text.split("\n").map((l) => l.trim()).filter(Boolean);
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { content } = await requireSite();
   const rules = lines(content.rules);
   return (
     <div className="container-page max-w-3xl space-y-4 py-12">

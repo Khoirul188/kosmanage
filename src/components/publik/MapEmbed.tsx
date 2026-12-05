@@ -1,6 +1,7 @@
-import { kos } from "@/lib/data";
+import { requireSite } from "@/lib/public-data";
 
-export default function MapEmbed() {
+export default async function MapEmbed() {
+  const { kos } = await requireSite();
   // Koordinat dipakai jika lengkap, selain itu alamat
   const place = kos.latitude && kos.longitude ? `${kos.latitude},${kos.longitude}` : kos.address;
   return (

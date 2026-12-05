@@ -1,7 +1,8 @@
-import { facilities } from "@/lib/data";
+import { requireSite } from "@/lib/public-data";
 import FacilityIcon from "@/components/ui/FacilityIcon";
 
-export default function FacilityList() {
+export default async function FacilityList() {
+  const { facilities } = await requireSite();
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {facilities.map((f) => {

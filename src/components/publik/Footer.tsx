@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { kos } from "@/lib/data";
+import type { Site } from "@/lib/public-data";
 
-export default function Footer() {
+export default function Footer({ kos }: { kos: Site["kos"] }) {
   return (
     <footer className="bg-brand-900 text-brand-100">
       <div className="container-page grid gap-8 py-12 text-sm md:grid-cols-3">
@@ -13,7 +13,7 @@ export default function Footer() {
         <div>
           <p className="font-semibold text-white">Kontak</p>
           <p className="mt-2">WhatsApp: +{kos.whatsapp}</p>
-          <p>{kos.email}</p>
+          {kos.email && <p>{kos.email}</p>}
         </div>
         <div className="flex flex-col gap-1">
           <p className="font-semibold text-white">Navigasi</p>
@@ -23,7 +23,7 @@ export default function Footer() {
           <Link href="/kebijakan-privasi">Peraturan & Kebijakan</Link>
         </div>
       </div>
-      <p className="border-t border-white/10 py-4 text-center text-xs">© 2026 {kos.name}. Hak cipta dilindungi.</p>
+      <p className="border-t border-white/10 py-4 text-center text-xs">© {new Date().getFullYear()} {kos.name}. Hak cipta dilindungi.</p>
     </footer>
   );
 }

@@ -1,4 +1,5 @@
-// DATA CONTOH (dummy). Pada tahap berikutnya diganti dengan data dari Supabase.
+// DATA CONTOH (dummy). Website publik sudah memakai Supabase;
+// file ini masih dipakai dashboard admin sampai Tahap 4.
 
 export type RoomStatus = "available" | "occupied" | "maintenance";
 
@@ -12,7 +13,8 @@ export type Room = {
   status: RoomStatus;
   description: string;
   facilities: string[];
-  image?: string; // contoh: "/foto/kamar-a1.jpg"
+  image?: string; // foto utama
+  images?: string[];
 };
 
 export const kos = {

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Bath, Ruler, Sparkles } from "lucide-react";
-import { kos, type Room } from "@/lib/data";
+import type { Room } from "@/lib/data";
 import { rupiah } from "@/lib/format";
 import StatusBadge from "@/components/ui/StatusBadge";
 import PhotoPlaceholder from "@/components/ui/PhotoPlaceholder";
 
-export default function RoomCard({ room }: { room: Room }) {
+export default function RoomCard({ room, place }: { room: Room; place: string }) {
   const specs = [
     [Ruler, room.size],
     [Bath, room.facilities.includes("Kamar Mandi Dalam") ? "KM dalam" : "KM luar"],
@@ -21,7 +21,7 @@ export default function RoomCard({ room }: { room: Room }) {
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div>
           <h3 className="text-lg font-bold text-brand-900">Kamar {room.number} · {room.type}</h3>
-          <p className="text-sm text-slate-500">{kos.name}, {kos.city}</p>
+          <p className="text-sm text-slate-500">{place}</p>
         </div>
         <ul className="grid grid-cols-3 divide-x divide-slate-200 text-xs">
           {specs.map(([Icon, text]) => (

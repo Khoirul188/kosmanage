@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { rooms } from "@/lib/data";
+import { requireSite } from "@/lib/public-data";
 
 const popular = [
   ["/kamar?max=700000", "Di bawah Rp700.000"],
@@ -10,7 +10,8 @@ const popular = [
 ];
 
 // Form GET biasa: pilihan dikirim sebagai parameter URL ke halaman /kamar
-export default function SearchBar() {
+export default async function SearchBar() {
+  const { rooms } = await requireSite();
   const types = [...new Set(rooms.map((r) => r.type))];
   return (
     <div className="container-page relative -mt-10 space-y-4">

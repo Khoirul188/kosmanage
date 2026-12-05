@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { rooms } from "@/lib/data";
+import type { Room } from "@/lib/data";
 import RoomCard from "./RoomCard";
 
 const pill = "rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold outline-none focus:border-brand-600";
@@ -9,7 +9,7 @@ const pill = "rounded-full border border-slate-200 bg-white px-4 py-2 text-sm fo
 export type Filter = { q: string; max: number; status: string };
 
 // Pencarian, filter harga dan status, serta pengurutan (FR-02)
-export default function RoomExplorer({ initial }: { initial: Filter }) {
+export default function RoomExplorer({ initial, rooms, place }: { initial: Filter; rooms: Room[]; place: string }) {
   const [query, setQuery] = useState(initial.q);
   const [maxPrice, setMaxPrice] = useState(initial.max);
   const [status, setStatus] = useState(initial.status);
@@ -51,7 +51,7 @@ export default function RoomExplorer({ initial }: { initial: Filter }) {
         <p className="card p-8 text-center text-slate-500">Tidak ada kamar yang cocok.</p>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {result.map((r) => <RoomCard key={r.id} room={r} />)}
+          {result.map((r) => <RoomCard key={r.id} room={r} place={place} />)}
         </div>
       )}
     </div>

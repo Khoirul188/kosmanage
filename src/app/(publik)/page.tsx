@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, MapPin, MessageCircle } from "lucide-react";
-import { content, facilities, kos, photos, rooms } from "@/lib/data";
+import { requireSite } from "@/lib/public-data";
 import { waLink } from "@/lib/format";
 import RoomCard from "@/components/publik/RoomCard";
 import SearchBar from "@/components/publik/SearchBar";
@@ -10,7 +10,8 @@ import PhotoPlaceholder from "@/components/ui/PhotoPlaceholder";
 
 const title = "text-3xl font-extrabold text-brand-900 md:text-4xl";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { content, facilities, kos, photos, rooms } = await requireSite();
   const available = rooms.filter((r) => r.status === "available");
   const stats = [
     [rooms.length, "Total kamar"],
@@ -57,7 +58,8 @@ export default function HomePage() {
           <Link href="/kamar" className="flex items-center gap-1 text-sm font-bold text-brand-700">Lihat semua <ArrowUpRight className="h-4 w-4" /></Link>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {available.slice(0, 3).map((r) => <RoomCard key={r.id} room={r} />)}
+          {available.slice(0, 3).map((r) => <RoomCard key={r.id} room={r} place={`${kos.name}, ${kos.city}`} />)}
+          {available.length === 0 && <p className="text-slate-500">Saat ini belum ada kamar tersedia.</p>}
         </div>
       </section>
 
@@ -87,12 +89,14 @@ export default function HomePage() {
       </section>
 
       {/* Galeri */}
+      {photos.gallery.length > 0 && (
       <section className="container-page space-y-6 pb-16">
         <h2 className={title}>Galeri</h2>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {photos.gallery.map((g) => <PhotoPlaceholder key={g.label} label={g.label} src={g.src} className="h-44 rounded-2xl" />)}
+          {photos.gallery.map((g) => <PhotoPlaceholder key={g.src} label={g.label} src={g.src} className="h-44 rounded-2xl" />)}
         </div>
       </section>
+      )}
 
       {/* Lokasi */}
       <section className="bg-slate-50 py-16">

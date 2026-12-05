@@ -1,22 +1,23 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check } from "lucide-react";
-import { rooms } from "@/lib/data";
+import { requireSite } from "@/lib/public-data";
 import { rupiah } from "@/lib/format";
 import StatusBadge from "@/components/ui/StatusBadge";
 import PhotoPlaceholder from "@/components/ui/PhotoPlaceholder";
 
 export default async function RoomDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const { rooms } = await requireSite();
   const room = rooms.find((r) => r.slug === slug);
   if (!room) notFound();
 
   return (
     <div className="container-page grid gap-8 py-10 md:grid-cols-2">
       <div className="space-y-3">
-        <PhotoPlaceholder label={`Foto utama kamar ${room.number}`} className="h-80 rounded-xl" />
+        <PhotoPlaceholder label={`Foto utama kamar ${room.number}`} src={room.image} className="h-80 rounded-xl" />
         <div className="grid grid-cols-3 gap-3">
-          {[1, 2, 3].map((i) => <PhotoPlaceholder key={i} label={`Foto ${i}`} className="h-24 rounded-lg" />)}
+          {room.images?.slice(1).map((src, i) => <PhotoPlaceholder key={src} label={`Foto ${i + 2} kamar ${room.number}`} src={src} className="h-24 rounded-lg" />)}
         </div>
       </div>
       <div className="space-y-4">

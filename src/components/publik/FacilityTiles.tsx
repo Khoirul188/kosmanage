@@ -1,8 +1,9 @@
-import { facilities } from "@/lib/data";
+import { requireSite } from "@/lib/public-data";
 import FacilityIcon from "@/components/ui/FacilityIcon";
 
 // Versi ringkas fasilitas untuk landing page
-export default function FacilityTiles() {
+export default async function FacilityTiles() {
+  const { facilities } = await requireSite();
   return (
     <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
       {facilities.map((f) => {
