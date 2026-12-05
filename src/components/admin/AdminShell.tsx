@@ -58,7 +58,7 @@ export default function AdminShell({ children, name, logo }: { children: React.R
           </form>
         </header>
         <main className="space-y-6 p-4 md:p-6">
-          {["/admin/pembayaran", "/admin/pengeluaran", "/admin/laporan"].includes(path) && (
+          {path === "/admin/laporan" && (
             <p className="rounded-lg bg-yellow-50 p-3 text-sm text-yellow-800">Halaman ini masih memakai data contoh. Fungsinya diaktifkan pada tahap berikutnya.</p>
           )}
           {children}

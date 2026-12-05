@@ -3,14 +3,17 @@
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import Field from "@/components/ui/Field";
 import type { ActionState, FormAction } from "@/lib/admin/result";
+import { createClient } from "@/lib/supabase/client";
 import IconPicker from "./IconPicker";
+import ProofUpload, { IMAGE_TYPES } from "./ProofUpload";
 
 export type Option = string | { value: string; label: string };
 
 export type FieldDef = {
   name: string;
   label: string;
-  type?: "text" | "number" | "date" | "tel" | "email" | "url" | "textarea" | "checkboxes" | "icon";
+  type?: "text" | "number" | "date" | "tel" | "email" | "url" | "textarea" | "checkboxes" | "icon" | "checkbox" | "file";
+  bucket?: "private-payment-proofs" | "private-expense-receipts"; // untuk type "file"
   options?: Option[];
   required?: boolean;
   value?: string;
@@ -19,13 +22,39 @@ export type FieldDef = {
 
 const opt = (o: Option) => (typeof o === "string" ? { value: o, label: o } : o);
 
+// Jika formulir berisi file, unggah dulu ke bucket privat lalu kirim alamatnya.
+// File dihapus lagi apabila server menolak isian.
+function withUpload(action: FormAction, bucket?: FieldDef["bucket"]): FormAction {
+  if (!bucket) return action;
+  return async (previous, data) => {
+    const file = data.get("file");
+    data.delete("file");
+    if (!(file instanceof File) || file.size === 0) return action(previous, data);
+
+    const ext = IMAGE_TYPES[file.type];
+    if (!ext) return { message: "File harus JPG, PNG, atau WebP." };
+    const storage = createClient().storage.from(bucket);
+    const path = `${bucket === "private-payment-proofs" ? "proof" : "receipt"}/${crypto.randomUUID()}.${ext}`;
+    const upload = await storage.upload(path, file, { contentType: file.type });
+    if (upload.error) return { message: "Unggah gambar gagal. Periksa koneksi dan ukuran file." };
+
+    data.set("file_path", path);
+    const result = await action(previous, data);
+    if (!result.ok) await storage.remove([path]);
+    return result;
+  };
+}
+
 // Formulir generik yang mengirim ke server action
 export default function ActionForm({ action, fields = [], submit = "Simpan", danger = false, reset = false }: {
   action: FormAction; fields?: FieldDef[]; submit?: string; danger?: boolean; reset?: boolean;
 }) {
-  const [state, dispatch, pending] = useActionState(action, {} as ActionState);
+  const bucket = fields.find((f) => f.type === "file")?.bucket;
+  const [state, dispatch, pending] = useActionState(withUpload(action, bucket), {} as ActionState);
   const form = useRef<HTMLFormElement>(null);
 
+  // Setelah berhasil: kosongkan isian (jika diminta) dan tutup dialog tempat formulir ini berada.
+  // Formulir di luar dialog (Data Kos, Pengaturan) tidak terpengaruh.
   useEffect(() => {
     if (!state.ok) return;
     if (reset) form.current?.reset();
@@ -54,7 +83,13 @@ export default function ActionForm({ action, fields = [], submit = "Simpan", dan
   return (
     <form ref={form} onSubmit={send} className="space-y-3 text-left">
       {fields.map((f) =>
-        f.type === "icon" ? (
+        f.type === "file" ? (
+          <ProofUpload key={f.name} label={f.label} />
+        ) : f.type === "checkbox" ? (
+          <label key={f.name} className="flex items-start gap-2 text-sm">
+            <input type="checkbox" name={f.name} className="mt-1" /> {f.label}
+          </label>
+        ) : f.type === "icon" ? (
           <IconPicker key={f.name} label={f.label} value={f.value} />
         ) : f.type === "checkboxes" ? (
           <fieldset key={f.name} className="text-sm">
