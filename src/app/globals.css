@@ -6,6 +6,7 @@
   --color-brand-600: #047857;
   --color-brand-700: #065f46;
   --color-brand-900: #022c22;
+  --color-accent: #ffdd00;
 }
 
 body {
@@ -45,6 +46,16 @@ body {
 /* Warna garis bawaan (Tailwind 4 memakai warna teks jika tidak diatur) */
 @layer base {
   *, ::before, ::after { border-color: #e2e8f0; }
+}
+
+/* Tombol aksen: kuning dari jendela logo */
+@utility btn-accent {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition cursor-pointer bg-accent text-brand-900 hover:brightness-95;
+}
+
+/* Hiasan garis diagonal pada latar */
+@utility bg-stripes {
+  background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgb(4 120 87 / 0.09) 14px 15px);
 }
 
 /* Tema biru khusus area admin. Website publik tetap hijau. */

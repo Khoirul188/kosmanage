@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Home, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { kos } from "@/lib/data";
 import { waLink } from "@/lib/format";
 
@@ -10,6 +11,7 @@ const links = [
   ["/", "Beranda"],
   ["/kamar", "Kamar"],
   ["/fasilitas", "Fasilitas"],
+  ["/#tentang", "Tentang"],
   ["/lokasi", "Lokasi"],
   ["/#kontak", "Kontak"],
 ];
@@ -17,21 +19,21 @@ const links = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <nav className="container-page flex h-16 items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 text-lg font-bold text-brand-700">
-          <Home className="h-5 w-5" /> {kos.name}
+    <header className="sticky top-0 z-20 border-b border-slate-100 bg-white/95 backdrop-blur">
+      <nav className="container-page flex h-20 items-center justify-between">
+        <Link href="/" onClick={() => setOpen(false)}>
+          <Image src="/logo-kosan.svg" alt={`Logo ${kos.name}`} width={148} height={44} loading="eager" unoptimized />
         </Link>
-        <button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Buka menu" aria-expanded={open}>
+        <button className="lg:hidden" onClick={() => setOpen(!open)} aria-label="Buka menu" aria-expanded={open}>
           {open ? <X /> : <Menu />}
         </button>
-        <div className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-16 flex-col gap-4 border-b bg-white p-4 md:static md:flex md:flex-row md:items-center md:border-0 md:p-0`}>
+        <div className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-20 flex-col gap-4 border-b bg-white p-4 lg:static lg:flex lg:flex-row lg:items-center lg:gap-7 lg:border-0 lg:p-0`}>
           {links.map(([href, label]) => (
-            <Link key={href} href={href} onClick={() => setOpen(false)} className="text-sm font-medium hover:text-brand-600">
+            <Link key={href} href={href} onClick={() => setOpen(false)} className="text-sm font-semibold text-brand-900 hover:text-brand-600">
               {label}
             </Link>
           ))}
-          <a href={waLink(kos.whatsapp)} target="_blank" rel="noreferrer" className="btn-primary">WhatsApp</a>
+          <a href={waLink(kos.whatsapp)} target="_blank" rel="noreferrer" className="btn-primary rounded-full px-6">Hubungi Kami</a>
         </div>
       </nav>
     </header>

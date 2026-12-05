@@ -1,7 +1,14 @@
+import Image from "next/image";
 import { ImageIcon } from "lucide-react";
 
-// Pengganti foto sementara. Nanti diganti <Image> dari Supabase Storage.
-export default function PhotoPlaceholder({ label, className = "h-44" }: { label: string; className?: string }) {
+// Menampilkan foto jika src diisi, selain itu kotak pengganti.
+export default function PhotoPlaceholder({ label, src, className = "h-44" }: { label: string; src?: string; className?: string }) {
+  if (src)
+    return (
+      <div className={`relative overflow-hidden ${className}`}>
+        <Image src={src} alt={label} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+      </div>
+    );
   return (
     <div role="img" aria-label={label}
       className={`flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-brand-100 to-slate-200 text-brand-700 ${className}`}>

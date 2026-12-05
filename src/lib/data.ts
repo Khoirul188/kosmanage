@@ -12,15 +12,16 @@ export type Room = {
   status: RoomStatus;
   description: string;
   facilities: string[];
+  image?: string; // contoh: "/foto/kamar-a1.jpg"
 };
 
 export const kos = {
-  name: "Kos Melati",
+  name: "Kosan",
   description: "Kos nyaman, bersih, dan aman, dekat kampus serta pusat kota.",
   address: "Jl. Contoh No. 10, Kudus, Jawa Tengah",
   city: "Kudus",
   whatsapp: "6281234567890", // ganti dengan nomor asli, format 62xxx
-  email: "halo@kosmelati.example",
+  email: "halo@kosan.example",
 };
 
 export const facilities = [
@@ -72,6 +73,19 @@ export const expenses = [
   { id: "2", category: "Internet", description: "Tagihan WiFi", date: "2026-12-02", amount: 150000 },
   { id: "3", category: "Perbaikan", description: "Perbaikan keran", date: "2026-11-20", amount: 85000 },
 ];
+
+// Foto landing page. Taruh file di folder public/foto lalu isi path-nya,
+// contoh: hero: "/foto/hero.jpg". Jika kosong, tampil kotak pengganti.
+export const photos = {
+  hero: "",
+  about: "",
+  gallery: [
+    { label: "Tampak depan", src: "" },
+    { label: "Kamar", src: "" },
+    { label: "Dapur", src: "" },
+    { label: "Parkiran", src: "" },
+  ],
+};
 
 // Grafik: bulan berjalan hanya menghitung pembayaran terverifikasi
 export const monthly = [
