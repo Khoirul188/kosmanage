@@ -26,7 +26,11 @@ export default function ActionForm({ action, fields = [], submit = "Simpan", dan
   const [state, dispatch, pending] = useActionState(action, {} as ActionState);
   const form = useRef<HTMLFormElement>(null);
 
-  useEffect(() => { if (state.ok && reset) form.current?.reset(); }, [state, reset]);
+  useEffect(() => {
+    if (!state.ok) return;
+    if (reset) form.current?.reset();
+    form.current?.closest("dialog")?.close();
+  }, [state, reset]);
 
   // Dikirim lewat onSubmit agar isian tidak terhapus ketika validasi gagal
   function send(e: React.FormEvent<HTMLFormElement>) {
