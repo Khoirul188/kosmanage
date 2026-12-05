@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
+import { content } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Kebijakan Privasi" };
+export const metadata: Metadata = { title: "Peraturan & Kebijakan" };
+
+const lines = (text: string) => text.split("\n").map((l) => l.trim()).filter(Boolean);
 
 export default function PrivacyPage() {
+  const rules = lines(content.rules);
   return (
-    <div className="container-page max-w-3xl space-y-4 py-10">
-      <h1 className="text-3xl font-bold">Kebijakan Privasi</h1>
-      <p>Data pada formulir pengajuan (nama, nomor WhatsApp, email, rencana sewa) hanya digunakan untuk memproses pengajuan sewa.</p>
-      <p>Data hanya dapat diakses oleh pemilik atau admin kos dan tidak ditampilkan kepada pengunjung lain.</p>
-      <p>Anda dapat meminta perbaikan atau penghapusan data dengan menghubungi pemilik kos.</p>
+    <div className="container-page max-w-3xl space-y-4 py-12">
+      <h1 className="text-3xl font-bold text-brand-900">Kebijakan Privasi</h1>
+      {lines(content.privacy).map((l) => <p key={l}>{l}</p>)}
+      {rules.length > 0 && (
+        <>
+          <h2 className="pt-4 text-2xl font-bold text-brand-900">Peraturan Kos</h2>
+          <ul className="list-disc space-y-1 pl-5">{rules.map((l) => <li key={l}>{l}</li>)}</ul>
+        </>
+      )}
     </div>
   );
 }

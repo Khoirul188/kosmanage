@@ -20,7 +20,7 @@ export default function Footer() {
           <Link href="/kamar">Daftar Kamar</Link>
           <Link href="/fasilitas">Fasilitas</Link>
           <Link href="/lokasi">Lokasi</Link>
-          <Link href="/kebijakan-privasi">Kebijakan Privasi</Link>
+          <Link href="/kebijakan-privasi">Peraturan & Kebijakan</Link>
         </div>
       </div>
       <p className="border-t border-white/10 py-4 text-center text-xs">© 2026 {kos.name}. Hak cipta dilindungi.</p>

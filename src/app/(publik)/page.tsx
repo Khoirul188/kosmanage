@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, MapPin, MessageCircle } from "lucide-react";
-import { facilities, kos, photos, rooms } from "@/lib/data";
+import { content, facilities, kos, photos, rooms } from "@/lib/data";
 import { waLink } from "@/lib/format";
 import RoomCard from "@/components/publik/RoomCard";
 import SearchBar from "@/components/publik/SearchBar";
@@ -26,7 +26,7 @@ export default function HomePage() {
         <div className="container-page pt-6">
           <div className="grid overflow-hidden rounded-t-3xl bg-brand-50 md:grid-cols-2">
             <div className="flex flex-col justify-center gap-6 p-8 pb-16 md:p-14 md:pb-20">
-              <h1 className="text-4xl font-extrabold leading-tight text-brand-900 md:text-6xl">Kos Nyaman, Harga Terjangkau.</h1>
+              <h1 className="text-4xl font-extrabold leading-tight text-brand-900 md:text-6xl">{content.heroTitle}</h1>
               <p className="text-slate-600">{kos.description}</p>
               <a href={chat} target="_blank" rel="noreferrer" className="btn-accent self-start">
                 Cek Ketersediaan <MessageCircle className="h-4 w-4" />
@@ -79,8 +79,8 @@ export default function HomePage() {
           <PhotoPlaceholder label="Foto suasana kos" src={photos.about} className="min-h-72" />
           <div className="space-y-4 p-8 md:p-12">
             <h2 className={title}>Tentang {kos.name}</h2>
-            <p className="text-slate-600">{kos.name} berlokasi di {kos.city} dan cocok untuk mahasiswa maupun pekerja yang mencari tempat tinggal bersih dan aman.</p>
-            <p className="text-slate-600">Lihat kamar, bandingkan harga, lalu ajukan sewa langsung dari website tanpa perlu membuat akun.</p>
+            <p className="text-slate-600">{content.aboutText1}</p>
+            <p className="text-slate-600">{content.aboutText2}</p>
             <Link href="/kamar" className="btn-primary rounded-full px-6">Ajukan Sewa <ArrowUpRight className="h-4 w-4" /></Link>
           </div>
         </div>
@@ -110,8 +110,8 @@ export default function HomePage() {
         <div className="container-page">
           <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-slate-100 bg-white p-8 shadow-xl md:flex-row md:items-center md:p-12">
             <div className="max-w-md space-y-3">
-              <h2 className={title}>Temukan Nyamanmu di {kos.name}</h2>
-              <p className="text-slate-600">Ada pertanyaan soal kamar atau harga? Hubungi pemilik kos langsung.</p>
+              <h2 className={title}>{content.ctaTitle}</h2>
+              <p className="text-slate-600">{content.ctaText}</p>
             </div>
             <a href={chat} target="_blank" rel="noreferrer" className="btn-accent">Chat via WhatsApp <ArrowUpRight className="h-4 w-4" /></a>
           </div>

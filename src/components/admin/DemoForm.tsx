@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import Field from "@/components/ui/Field";
+import IconPicker from "./IconPicker";
 
 export type FieldDef = {
   label: string;
-  type?: string; // text, number, date, textarea, file, checkboxes, dll.
+  type?: string; // text, number, date, textarea, file, checkboxes, icon, dll.
   options?: string[];
   required?: boolean;
   value?: string;
@@ -36,7 +37,9 @@ export default function DemoForm({ fields, submit = "Simpan", danger = false, ch
   return (
     <form className="space-y-3 text-left" onSubmit={(e) => { e.preventDefault(); setDone(true); }} onChange={() => setDone(false)}>
       {fields.map((f) =>
-        f.type === "checkboxes" ? (
+        f.type === "icon" ? (
+          <IconPicker key={f.label} label={f.label} value={f.value} />
+        ) : f.type === "checkboxes" ? (
           <fieldset key={f.label} className="text-sm">
             <legend className="mb-1 font-medium text-slate-700">{f.label}</legend>
             <div className="grid gap-2 sm:grid-cols-2">

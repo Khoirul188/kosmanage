@@ -1,8 +1,15 @@
 import { kos } from "@/lib/data";
 
 export default function MapEmbed() {
+  // Koordinat dipakai jika lengkap, selain itu alamat
+  const place = kos.latitude && kos.longitude ? `${kos.latitude},${kos.longitude}` : kos.address;
   return (
-    <iframe title="Peta lokasi kos" loading="lazy" className="card h-80 w-full"
-      src={`https://maps.google.com/maps?q=${encodeURIComponent(kos.address)}&output=embed`} />
+    <div className="space-y-3">
+      <iframe title="Peta lokasi kos" loading="lazy" className="card h-80 w-full"
+        src={`https://maps.google.com/maps?q=${encodeURIComponent(place)}&output=embed`} />
+      {kos.mapLink && (
+        <a href={kos.mapLink} target="_blank" rel="noreferrer" className="btn-outline">Buka di Google Maps</a>
+      )}
+    </div>
   );
 }

@@ -22,6 +22,9 @@ export const kos = {
   city: "Kudus",
   whatsapp: "6281234567890", // ganti dengan nomor asli, format 62xxx
   email: "halo@kosan.example",
+  latitude: "", // contoh: "-6.7845"
+  longitude: "", // contoh: "110.8660"
+  mapLink: "", // tautan "Bagikan" dari Google Maps
 };
 
 export const facilities = [
@@ -73,6 +76,26 @@ export const expenses = [
   { id: "2", category: "Internet", description: "Tagihan WiFi", date: "2026-12-02", amount: 150000 },
   { id: "3", category: "Perbaikan", description: "Perbaikan keran", date: "2026-11-20", amount: 85000 },
 ];
+
+// Teks landing page dan halaman kebijakan. Diatur dari menu Pengaturan.
+// Pada kebijakan dan aturan, satu baris menjadi satu paragraf atau butir.
+export const content = {
+  heroTitle: "Kos Nyaman, Harga Terjangkau.",
+  aboutText1: "Kosan berlokasi di Kudus dan cocok untuk mahasiswa maupun pekerja yang mencari tempat tinggal bersih dan aman.",
+  aboutText2: "Lihat kamar, bandingkan harga, lalu ajukan sewa langsung dari website tanpa perlu membuat akun.",
+  ctaTitle: "Temukan Nyamanmu di Kosan",
+  ctaText: "Ada pertanyaan soal kamar atau harga? Hubungi pemilik kos langsung.",
+  privacy: [
+    "Data pada formulir pengajuan (nama, nomor WhatsApp, email, rencana sewa) hanya digunakan untuk memproses pengajuan sewa.",
+    "Data hanya dapat diakses oleh pemilik atau admin kos dan tidak ditampilkan kepada pengunjung lain.",
+    "Anda dapat meminta perbaikan atau penghapusan data dengan menghubungi pemilik kos.",
+  ].join("\n"),
+  rules: [
+    "Jaga kebersihan kamar dan area bersama.",
+    "Tamu wajib melapor kepada pemilik kos.",
+    "Pembayaran dilakukan sebelum tanggal jatuh tempo.",
+  ].join("\n"),
+};
 
 // Foto landing page. Taruh file di folder public/foto lalu isi path-nya,
 // contoh: hero: "/foto/hero.jpg". Jika kosong, tampil kotak pengganti.
