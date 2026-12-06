@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KosManage
 
-## Getting Started
+Website manajemen kos: halaman publik untuk calon penyewa dan dashboard admin untuk pengelola.
 
-First, run the development server:
+## Fitur
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**Website publik** (tanpa login)
+- Beranda, daftar dan detail kamar dengan pencarian dan filter, fasilitas, tentang (sejarah, jam kunjungan, peraturan), lokasi, kebijakan privasi.
+- Form pengajuan sewa dengan validasi dan pembatasan spam.
+
+**Dashboard admin** (`/admin`, wajib login)
+- Dashboard ringkasan: kamar, penghuni, pendapatan, pengeluaran, tagihan, grafik.
+- Kelola data kos, kamar (beserta foto), fasilitas, pengajuan, penghuni, dan penyewaan.
+- Pembayaran per periode (boleh dicicil), unggah bukti ke penyimpanan privat, verifikasi, tolak, dan batalkan.
+- Pengeluaran beserta nota dan kategori.
+- Laporan dengan filter, export PDF dan Excel, serta cetak.
+- Pengaturan logo, foto, galeri, dan teks website.
+
+**Aturan bisnis**: sewa bulanan, tanpa deposit, satu penyewaan aktif per kamar, pembayaran boleh dicicil. Hanya pembayaran terverifikasi yang dihitung sebagai pendapatan.
+
+## Teknologi
+
+Next.js (App Router) · TypeScript · Tailwind CSS · Supabase (PostgreSQL, Auth, Storage) · Vercel · zod · jsPDF · write-excel-file · Recharts
+
+## Struktur singkat
+
+```
+src/app/(publik)/      halaman publik
+src/app/admin/         login dan dashboard admin
+src/lib/admin/         aksi server, validasi, laporan
+src/lib/supabase/      klien Supabase
+src/proxy.ts           penjaga halaman /admin
+supabase/              skrip SQL (jalankan berurutan)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Menjalankan di komputer
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Kebutuhan: Node.js (LTS), akun Supabase gratis.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Pasang dependensi:
+   ```
+   npm install
+   ```
+2. Buat project di [supabase.com](https://supabase.com).
+3. Di Supabase > **SQL Editor**, jalankan isi file di folder `supabase/` **berurutan**:
+   `01_skema.sql`, `02_keamanan.sql`, `03_storage.sql`, `04_data_awal.sql`, `06_pengajuan.sql`, `07_admin.sql`, `08_pembayaran.sql`.
+   Sebelum `04_data_awal.sql`, ganti alamat, nomor WhatsApp (format `62...`), dan email contoh.
+4. Buat akun admin: Supabase > **Authentication > Users > Add user** (centang *Auto Confirm User*). Lalu ganti email di `05_jadikan_admin.sql` dan jalankan.
+5. Matikan pendaftaran publik: Authentication > Sign In / Providers > *Allow new users to sign up* nonaktif.
+6. Salin `env.example` menjadi `.env.local`, lalu isi:
 
-## Learn More
+   | Variabel | Keterangan |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | URL project |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | publishable key |
+   | `SUPABASE_SECRET_KEY` | secret key, **hanya server** |
 
-To learn more about Next.js, take a look at the following resources:
+7. Jalankan:
+   ```
+   npm run dev
+   ```
+   Website di `http://localhost:3000`, admin di `http://localhost:3000/admin/login`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Perintah lain: `npm run build` (build produksi), `npm run lint`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy ke Vercel
 
-## Deploy on Vercel
+1. Push ke GitHub, lalu di [vercel.com](https://vercel.com) pilih **Add New > Project** dan impor repository.
+2. Isi ketiga environment variable di atas.
+3. Klik **Deploy**. Setiap push ke `main` akan men-deploy ulang otomatis.
+4. Isi **Site URL** di Supabase > Authentication > URL Configuration dengan alamat Vercel.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Paket gratis (Hobby) Vercel ditujukan untuk pemakaian non-komersial.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Keamanan
+
+- `SUPABASE_SECRET_KEY` tidak boleh memakai awalan `NEXT_PUBLIC_`, tidak boleh di-commit, dan tidak boleh dibagikan. File `.env*` sudah masuk `.gitignore`.
+- Row Level Security aktif di semua tabel. Pengunjung hanya dapat membaca data kos yang dipublikasikan.
+- Bukti pembayaran dan nota disimpan di bucket privat dan dibuka lewat tautan sementara khusus admin.
+- Setiap halaman dan aksi admin memeriksa sesi dan profil admin di server.
+- Halaman admin tidak diindeks mesin pencari.
+
+## Catatan
+
+- Lupa kata sandi admin: atur ulang lewat Supabase > Authentication > Users (reset lewat email belum tersedia).
+- Pembayaran terverifikasi tidak dapat dihapus, hanya dibatalkan dengan alasan; riwayat tetap tersimpan.
+- Status kamar diperbarui otomatis saat dashboard admin dibuka.
