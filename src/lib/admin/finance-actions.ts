@@ -142,9 +142,30 @@ export async function deleteExpense(expenseId: string) {
   });
 }
 
-export async function addCategory(_p: ActionState, formData: FormData) {
+// Tambah (categoryId = null) atau ubah nama kategori
+export async function saveCategory(categoryId: string | null, _p: ActionState, formData: FormData) {
   const { db } = await requireAdmin();
   return run(async () => {
-    check(await db.from("expense_categories").insert({ name: required("Nama kategori", 50).parse(formData.get("name")) }));
+    const name = required("Nama kategori", 50).parse(formData.get("name"));
+    if (categoryId) id.parse(categoryId);
+    // "Listrik" dan "listrik" dianggap sama
+    const list = await db.from("expense_categories").select("id, name");
+    check(list);
+    if (list.data!.some((c) => c.id !== categoryId && c.name.toLowerCase() === name.toLowerCase()))
+      throw fail("Kategori dengan nama tersebut sudah ada.");
+    check(categoryId
+      ? await db.from("expense_categories").update({ name }).eq("id", categoryId)
+      : await db.from("expense_categories").insert({ name }));
+  });
+}
+
+export async function deleteCategory(categoryId: string) {
+  const { db } = await requireAdmin();
+  return run(async () => {
+    const used = await db.from("expenses").select("id", { count: "exact", head: true }).eq("category_id", id.parse(categoryId));
+    check(used);
+    if (used.count) throw fail(`Kategori dipakai ${used.count} pengeluaran. Pindahkan dulu pengeluarannya ke kategori lain.`);
+    check(await db.from("expense_categories").delete().eq("id", categoryId));
+    return "Kategori dihapus.";
   });
 }

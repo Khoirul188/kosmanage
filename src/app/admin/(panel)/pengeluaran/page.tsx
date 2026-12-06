@@ -6,7 +6,7 @@ import ActionButton from "@/components/admin/ActionButton";
 import ProofImage from "@/components/admin/ProofImage";
 import { requireAdmin } from "@/lib/admin/auth";
 import { unwrap } from "@/lib/admin/db";
-import { addCategory, deleteExpense, saveExpense } from "@/lib/admin/finance-actions";
+import { deleteCategory, deleteExpense, saveCategory, saveExpense } from "@/lib/admin/finance-actions";
 import { todayJakarta } from "@/lib/application-schema";
 import { rupiah, tanggal } from "@/lib/format";
 
@@ -22,7 +22,8 @@ export default async function ExpensesPage() {
     db.from("expense_categories").select("id, name").order("name"),
   ]);
   const expenses = (unwrap(expenseQ) ?? []) as unknown as Expense[];
-  const categories: Option[] = (unwrap(categoryQ) ?? []).map((c) => ({ value: c.id as string, label: c.name as string }));
+  const categoryList = (unwrap(categoryQ) ?? []) as { id: string; name: string }[];
+  const categories: Option[] = categoryList.map((c) => ({ value: c.id, label: c.name }));
   const today = todayJakarta();
   const monthTotal = expenses.filter((e) => e.expense_date.startsWith(today.slice(0, 7))).reduce((t, e) => t + Number(e.amount), 0);
 
@@ -38,8 +39,19 @@ export default async function ExpensesPage() {
     <>
       <PageHeader title="Pengeluaran" action={
         <div className="flex flex-wrap gap-2">
-          <Modal label="+ Kategori" title="Tambah Kategori" triggerClass="btn-outline">
-            <ActionForm action={addCategory} reset fields={[{ name: "name", label: "Nama kategori", required: true }]} />
+          <Modal label="Kelola Kategori" title="Kelola Kategori" triggerClass="btn-outline">
+            <ActionForm action={saveCategory.bind(null, null)} reset submit="Tambah Kategori"
+              fields={[{ name: "name", label: "Kategori baru", required: true }]} />
+            <ul className="max-h-80 space-y-3 overflow-y-auto border-t pt-3">
+              {categoryList.map((c) => (
+                <li key={c.id} className="space-y-2 rounded-lg border border-slate-200 p-3">
+                  <ActionForm action={saveCategory.bind(null, c.id)} submit="Simpan Nama"
+                    fields={[{ name: "name", label: `Ubah "${c.name}"`, value: c.name, required: true }]} />
+                  <ActionButton label="Hapus" className="btn-danger" confirm={`Hapus kategori ${c.name}?`}
+                    action={deleteCategory.bind(null, c.id)} />
+                </li>
+              ))}
+            </ul>
           </Modal>
           <Modal label="+ Catat" title="Catat Pengeluaran">
             <ActionForm action={saveExpense.bind(null, null)} reset fields={expenseFields()} />
