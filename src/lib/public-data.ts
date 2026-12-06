@@ -85,6 +85,8 @@ export const getSite = cache(async () => {
       ctaText: text("cta_text"),
       privacy: text("privacy"),
       rules: text("rules"),
+      history: text("history"),
+      visitingHours: text("visiting_hours"),
     },
     photos: {
       logo: imageUrl(text("logo_image")),

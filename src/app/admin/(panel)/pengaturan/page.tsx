@@ -76,10 +76,18 @@ export default async function SettingsPage() {
         ]} />
       </Section>
 
+      <Section title="Halaman Tentang">
+        <p className="text-xs text-slate-500">Bagian yang dikosongkan tidak ditampilkan di website. Satu baris dianggap satu paragraf atau satu butir.</p>
+        <ActionForm action={saveTexts} submit="Simpan Halaman Tentang" fields={[
+          { name: "history", label: "Sejarah kos", type: "textarea", value: v("history") },
+          { name: "visiting_hours", label: "Jam kunjungan (contoh: Senin - Jumat: 09.00 - 21.00)", type: "textarea", value: v("visiting_hours") },
+        ]} />
+      </Section>
+
       <Section title="Peraturan dan Kebijakan">
         <ActionForm action={saveTexts} submit="Simpan Kebijakan" fields={[
           { name: "privacy", label: "Kebijakan privasi (satu baris satu paragraf)", type: "textarea", value: v("privacy"), required: true },
-          { name: "rules", label: "Peraturan kos (satu baris satu butir)", type: "textarea", value: v("rules") },
+          { name: "rules", label: "Peraturan kos (satu baris satu butir, tampil di halaman Tentang)", type: "textarea", value: v("rules") },
         ]} />
       </Section>
     </>

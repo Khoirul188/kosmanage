@@ -21,7 +21,8 @@ export default function Footer({ kos, logo }: { kos: Site["kos"]; logo: string }
           <Link href="/kamar">Daftar Kamar</Link>
           <Link href="/fasilitas">Fasilitas</Link>
           <Link href="/lokasi">Lokasi</Link>
-          <Link href="/kebijakan-privasi">Peraturan & Kebijakan</Link>
+          <Link href="/tentang">Tentang & Peraturan</Link>
+          <Link href="/kebijakan-privasi">Kebijakan Privasi</Link>
         </div>
       </div>
       <p className="border-t border-white/10 py-4 text-center text-xs">© {new Date().getFullYear()} {kos.name}. Hak cipta dilindungi.</p>

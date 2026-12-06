@@ -116,6 +116,8 @@ const TEXT_KEYS = {
   cta_text: text(500),
   privacy: required("Kebijakan privasi", 5000),
   rules: text(5000),
+  history: text(3000),
+  visiting_hours: text(1000),
 };
 
 // Hanya kunci yang ada di formulir yang disimpan

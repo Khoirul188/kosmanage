@@ -10,9 +10,8 @@ const links = [
   ["/", "Beranda"],
   ["/kamar", "Kamar"],
   ["/fasilitas", "Fasilitas"],
-  ["/#tentang", "Tentang"],
+  ["/tentang", "Tentang"],
   ["/lokasi", "Lokasi"],
-  ["/#kontak", "Kontak"],
 ];
 
 export default function Navbar({ name, whatsapp, logo }: { name: string; whatsapp: string; logo: string }) {
