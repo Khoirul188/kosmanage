@@ -1,5 +1,5 @@
 import { CalendarDays, Ruler, User } from "lucide-react";
-import type { Room } from "@/lib/data";
+import type { Room } from "@/lib/types";
 import { rupiah } from "@/lib/format";
 import StatusBadge from "@/components/ui/StatusBadge";
 import PhotoPlaceholder from "@/components/ui/PhotoPlaceholder";

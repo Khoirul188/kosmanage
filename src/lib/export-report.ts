@@ -1,61 +1,62 @@
 // Membuat file laporan di browser. Library baru dimuat saat tombol diklik.
-import { kos } from "./data";
 import { rupiah, tanggal } from "./format";
 
+// Sel: teks, angka (dianggap nominal rupiah), atau tanggal
+export type ReportCell = string | number | { date: string };
+
 export type ReportData = {
+  kosName: string;
+  address: string;
   from: string;
   to: string;
-  income: number;
-  expense: number;
-  occupancy: number;
-  rows: { date: string; type: string; info: string; amount: number }[];
+  note: string;
+  summary: { label: string; value: string | number }[];
+  tables: { title: string; head: string[]; rows: ReportCell[][] }[];
 };
 
-const fileName = (d: ReportData) => `laporan-kos_${d.from}_sd_${d.to}`;
+export const showCell = (c: ReportCell) => (typeof c === "number" ? rupiah(c) : typeof c === "string" ? c : tanggal(c.date));
 
-const summary = (d: ReportData): [string, number][] => [
-  ["Total Pendapatan", d.income],
-  ["Total Pengeluaran", d.expense],
-  ["Pendapatan Bersih", d.income - d.expense],
-];
+const fileName = (d: ReportData) => `laporan-kos_${d.from}_sd_${d.to}`;
+const period = (d: ReportData) => `Periode: ${tanggal(d.from)} - ${tanggal(d.to)}`;
 
 async function buildPdf(d: ReportData) {
   const { jsPDF } = await import("jspdf");
   const { autoTable } = await import("jspdf-autotable");
-  const doc = new jsPDF();
+  const doc = new jsPDF({ orientation: "landscape" });
+  const width = doc.internal.pageSize.getWidth();
+  const height = doc.internal.pageSize.getHeight();
 
   doc.setFontSize(16);
-  doc.text(`Laporan Keuangan ${kos.name}`, 14, 18);
+  doc.text(`Laporan Keuangan ${d.kosName}`, 14, 16);
   doc.setFontSize(10);
-  doc.text(kos.address, 14, 25);
-  doc.text(`Periode: ${tanggal(d.from)} - ${tanggal(d.to)}`, 14, 31);
+  doc.text([d.address, period(d), d.note].filter(Boolean), 14, 23);
 
-  // Tabel ringkasan
-  autoTable(doc, {
-    startY: 36,
-    theme: "grid",
-    body: [
-      ...summary(d).map(([label, value]) => [label, rupiah(value)]),
-      ["Tingkat Hunian (saat ini)", `${d.occupancy}%`],
-    ],
-  });
+  autoTable(doc, { startY: 38, theme: "grid", body: d.summary.map((s) => [s.label, showCell(s.value)]) });
 
-  // Tabel rincian; judul kolom otomatis diulang di halaman berikutnya
-  autoTable(doc, {
-    head: [["No", "Tanggal", "Jenis", "Keterangan", "Nominal"]],
-    body: d.rows.length
-      ? d.rows.map((r, i) => [i + 1, tanggal(r.date), r.type, r.info, rupiah(r.amount)])
-      : [[{ content: "Tidak ada transaksi pada periode ini.", colSpan: 5 }]],
-    headStyles: { fillColor: [37, 99, 235] },
-    columnStyles: { 4: { halign: "right" } },
-  });
+  let y = 38;
+  for (const table of d.tables) {
+    y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 10;
+    if (y > height - 40) {
+      doc.addPage();
+      y = 16;
+    }
+    doc.setFontSize(12);
+    doc.text(table.title, 14, y);
+    // Judul kolom otomatis diulang di halaman berikutnya
+    autoTable(doc, {
+      startY: y + 3,
+      head: [table.head],
+      body: table.rows.length ? table.rows.map((r) => r.map(showCell)) : [[{ content: "Tidak ada data.", colSpan: table.head.length }]],
+      headStyles: { fillColor: [4, 120, 87] },
+      styles: { fontSize: 9 },
+    });
+  }
 
-  // Nomor halaman
   const pages = doc.getNumberOfPages();
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
     doc.setFontSize(8);
-    doc.text(`Halaman ${i} dari ${pages}`, 196, 290, { align: "right" });
+    doc.text(`Halaman ${i} dari ${pages}`, width - 14, height - 7, { align: "right" });
   }
   return doc;
 }
@@ -77,28 +78,28 @@ export async function printReport(d: ReportData) {
 export async function exportExcel(d: ReportData) {
   const { default: writeXlsxFile } = await import("write-excel-file/browser");
   const bold = (value: string) => ({ value, fontWeight: "bold" as const });
-  // Nominal disimpan sebagai angka agar bisa dijumlahkan di Excel
-  const money = (value: number) => ({ value, type: Number, format: "#,##0" });
+  // Nominal dan tanggal disimpan sebagai tipe asli agar bisa dijumlahkan dan diurutkan di Excel
+  const cell = (c: ReportCell) =>
+    typeof c === "number" ? { value: c, type: Number, format: "#,##0" }
+    : typeof c === "string" ? { value: c, type: String }
+    : { value: new Date(`${c.date}T00:00:00Z`), type: Date, format: "dd/mm/yyyy" };
 
-  const data = [
-    [bold(`Laporan Keuangan ${kos.name}`)],
-    [{ value: `Periode: ${tanggal(d.from)} - ${tanggal(d.to)}` }],
-    [],
-    ...summary(d).map(([label, value]) => [bold(label), money(value)]),
-    [bold("Tingkat Hunian (saat ini)"), { value: `${d.occupancy}%` }],
-    [],
-    ["No", "Tanggal", "Jenis", "Keterangan", "Nominal (Rp)"].map(bold),
-    ...d.rows.map((r, i) => [
-      { value: i + 1, type: Number },
-      { value: new Date(`${r.date}T00:00:00Z`), type: Date, format: "dd/mm/yyyy" },
-      { value: r.type },
-      { value: r.info },
-      money(r.amount),
-    ]),
-  ];
+  const summary = {
+    sheet: "Ringkasan",
+    columns: [{ width: 30 }, { width: 30 }],
+    data: [
+      [bold(`Laporan Keuangan ${d.kosName}`)],
+      [{ value: period(d) }],
+      [{ value: d.note }],
+      ...d.summary.map((s) => [bold(s.label), cell(s.value)]),
+    ],
+  };
+  // Satu lembar untuk setiap tabel (nama lembar Excel maksimal 31 huruf)
+  const sheets = d.tables.map((t) => ({
+    sheet: t.title.slice(0, 31),
+    columns: t.head.map(() => ({ width: 20 })),
+    data: [t.head.map(bold), ...t.rows.map((r) => r.map(cell))],
+  }));
 
-  await writeXlsxFile(data, {
-    sheet: "Laporan",
-    columns: [{ width: 26 }, { width: 16 }, { width: 14 }, { width: 40 }, { width: 16 }],
-  }).toFile(`${fileName(d)}.xlsx`);
+  await writeXlsxFile([summary, ...sheets]).toFile(`${fileName(d)}.xlsx`);
 }

@@ -41,7 +41,7 @@ export default async function PaymentsPage() {
   const [paymentQ, rentalQ, billQ] = await Promise.all([
     db.from("payments").select("*").order("created_at", { ascending: false }),
     db.from("rentals").select("id, tenants(full_name), rooms(room_number)"),
-    db.from("monthly_bills").select("*").order("due_date"),
+    db.from("monthly_bills").select("*").neq("bill_status", "paid").order("due_date"),
   ]);
   const payments = (unwrap(paymentQ) ?? []) as Payment[];
   const rentals = new Map((unwrap(rentalQ) ?? []).map((r) => [r.id as string, {
@@ -51,7 +51,7 @@ export default async function PaymentsPage() {
   const who = (rentalId: string) => rentals.get(rentalId) ?? { tenant: "-", room: "-" };
 
   // Tagihan yang belum lunas, dikurangi cicilan yang masih menunggu verifikasi
-  const bills = (unwrap(billQ) ?? []).filter((b) => b.bill_status !== "paid").map((b) => {
+  const bills = (unwrap(billQ) ?? []).map((b) => {
     const waiting = payments
       .filter((p) => p.rental_id === b.rental_id && p.period_start === b.period_start && p.status === "pending_verification")
       .reduce((total, p) => total + Number(p.amount), 0);

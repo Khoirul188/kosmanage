@@ -1,10 +1,11 @@
 "use client";
 
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { monthly } from "@/lib/data";
 import { rupiah } from "@/lib/format";
 
-export default function FinanceChart({ data = monthly }: { data?: typeof monthly }) {
+type Month = { month: string; income: number; expense: number };
+
+export default function FinanceChart({ data }: { data: Month[] }) {
   return (
     <div className="card h-80 p-4">
       <ResponsiveContainer width="100%" height="100%">

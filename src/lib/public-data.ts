@@ -2,7 +2,7 @@
 import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
-import type { Room, RoomStatus } from "./data";
+import type { Room, RoomStatus } from "./types";
 import { publicClient } from "./supabase/public";
 import { isSupabaseReady, supabaseUrl } from "./supabase/env";
 

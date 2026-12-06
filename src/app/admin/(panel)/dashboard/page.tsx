@@ -9,7 +9,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { requireAdmin } from "@/lib/admin/auth";
 import { imageUrl, unwrap } from "@/lib/admin/db";
 import { todayJakarta } from "@/lib/application-schema";
-import type { RoomStatus } from "@/lib/data";
+import type { RoomStatus } from "@/lib/types";
 import { rupiah, tanggal } from "@/lib/format";
 
 const monthName = (key: string) => new Intl.DateTimeFormat("id-ID", { month: "short", timeZone: "UTC" }).format(new Date(`${key}-01`));
