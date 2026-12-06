@@ -12,7 +12,6 @@ const field = "w-full rounded-md border border-slate-200 px-4 py-3.5 text-sm out
 export default function LoginPage() {
   const [state, action, pending] = useActionState(login, {} as ActionState);
   const [email, setEmail] = useState("");
-  const [help, setHelp] = useState(false);
   const [show, setShow] = useState(false);
 
   return (
@@ -30,10 +29,6 @@ export default function LoginPage() {
             {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
           </button>
         </div>
-        <button type="button" onClick={() => setHelp(!help)} aria-expanded={help} className="cursor-pointer text-sm text-brand-600 hover:underline">
-          Lupa kata sandi?
-        </button>
-        {help && <p className="text-xs text-slate-600">Ganti kata sandi lewat dashboard Supabase, menu Authentication &gt; Users.</p>}
         {state.message && <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">{state.message}</p>}
         <button disabled={pending} className="btn-primary w-full rounded-md py-3.5 text-base disabled:opacity-60">{pending ? "Memeriksa..." : "Login"}</button>
         <p className="text-center text-sm">
