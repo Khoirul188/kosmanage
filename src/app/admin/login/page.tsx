@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
 import { useActionState, useState } from "react";
 import { login } from "@/lib/admin/auth-actions";
 import type { ActionState } from "@/lib/admin/result";
@@ -12,6 +13,7 @@ export default function LoginPage() {
   const [state, action, pending] = useActionState(login, {} as ActionState);
   const [email, setEmail] = useState("");
   const [help, setHelp] = useState(false);
+  const [show, setShow] = useState(false);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-brand-600 p-4">
@@ -21,7 +23,13 @@ export default function LoginPage() {
           <h1 className="text-3xl font-medium">Login</h1>
         </div>
         <input name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" aria-label="Email" placeholder="Masukkan email" className={field} />
-        <input name="password" type="password" required autoComplete="current-password" aria-label="Kata sandi" placeholder="Masukkan kata sandi" className={field} />
+        <div className="relative">
+          <input name="password" type={show ? "text" : "password"} required autoComplete="current-password" aria-label="Kata sandi" placeholder="Masukkan kata sandi" className={`${field} pr-12`} />
+          <button type="button" onClick={() => setShow(!show)} aria-label={show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} aria-pressed={show}
+            className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center text-slate-500 hover:text-brand-600">
+            {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+          </button>
+        </div>
         <button type="button" onClick={() => setHelp(!help)} aria-expanded={help} className="cursor-pointer text-sm text-brand-600 hover:underline">
           Lupa kata sandi?
         </button>
