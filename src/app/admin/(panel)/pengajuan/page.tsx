@@ -6,10 +6,24 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import { requireAdmin } from "@/lib/admin/auth";
 import { unwrap } from "@/lib/admin/db";
 import { rentFromApplication, reviewApplication } from "@/lib/admin/rental-actions";
-import { tanggal, waLink } from "@/lib/format";
+import { rupiah, tanggal, waLink } from "@/lib/format";
+
+type Application = { full_name: string; status: string; start_date: string; duration_months: number };
+
+// Isi pesan WhatsApp menyesuaikan status pengajuan. Ubah teks di sini sesuai kebutuhan.
+function pesan(a: Application, kos: string, room: { room_number: string; price_monthly: number }) {
+  const detail = `Detail pengajuan:\n- Kamar: ${room.room_number}\n- Harga: ${rupiah(room.price_monthly)}/bulan\n- Mulai sewa: ${tanggal(a.start_date)}\n- Durasi: ${a.duration_months} bulan`;
+  const salam = `Halo ${a.full_name}, kami dari ${kos}.`;
+  if (a.status === "approved")
+    return `${salam}\n\nPengajuan sewa Anda telah DISETUJUI.\n\n${detail}\n\nSilakan konfirmasi kehadiran Anda untuk serah terima kamar dan pembayaran sewa bulan pertama. Terima kasih.`;
+  if (a.status === "rejected")
+    return `${salam}\n\nMohon maaf, pengajuan sewa kamar ${room.room_number} belum dapat kami setujui saat ini. Anda dapat memilih kamar lain yang tersedia di website kami. Terima kasih atas minat Anda.`;
+  return `${salam}\n\nKami menerima pengajuan sewa Anda dan sedang memprosesnya.\n\n${detail}\n\nMohon konfirmasi apakah data di atas sudah benar. Terima kasih.`;
+}
 
 export default async function ApplicationsPage() {
   const { db } = await requireAdmin();
+  const kos = unwrap(await db.from("kos").select("name").order("created_at").limit(1).maybeSingle())?.name ?? "Kos";
   const list = unwrap(
     await db.from("rental_applications").select("*, rooms(room_number, price_monthly), rentals(id)").order("created_at", { ascending: false }),
   ) ?? [];
@@ -28,7 +42,7 @@ export default async function ApplicationsPage() {
               <StatusBadge key="s" status={a.status} />,
               <div key="a" className="flex gap-2">
                 <a className="btn-outline" target="_blank" rel="noreferrer"
-                  href={waLink(a.phone, `Halo ${a.full_name}, terkait pengajuan kamar ${room.room_number}.`)}>WhatsApp</a>
+                  href={waLink(a.phone, pesan(a, kos, room))}>WhatsApp</a>
                 <Modal label="Tinjau" title={a.full_name} triggerClass="btn-outline">
                   <dl className="space-y-1 text-sm">
                     <div><dt className="inline font-semibold">WhatsApp: </dt><dd className="inline">{a.phone}</dd></div>
