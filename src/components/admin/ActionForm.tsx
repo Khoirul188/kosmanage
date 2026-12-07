@@ -5,6 +5,7 @@ import Field from "@/components/ui/Field";
 import type { ActionState, FormAction } from "@/lib/admin/result";
 import { createClient } from "@/lib/supabase/client";
 import IconPicker from "./IconPicker";
+import PasswordInput from "./PasswordInput";
 import ProofUpload, { IMAGE_TYPES } from "./ProofUpload";
 
 export type Option = string | { value: string; label: string };
@@ -71,6 +72,7 @@ export default function ActionForm({ action, fields = [], submit = "Simpan", dan
 
   function control(f: FieldDef) {
     const common = { name: f.name, required: f.required, defaultValue: f.value, className: "input" };
+    if (f.type === "password") return <PasswordInput name={f.name} required={f.required} autoComplete={f.autoComplete} />;
     if (f.type === "textarea") return <textarea {...common} rows={4} />;
     if (f.options)
       return (
