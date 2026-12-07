@@ -12,12 +12,13 @@ export type Option = string | { value: string; label: string };
 export type FieldDef = {
   name: string;
   label: string;
-  type?: "text" | "number" | "date" | "tel" | "email" | "url" | "textarea" | "checkboxes" | "icon" | "checkbox" | "file";
+  type?: "text" | "number" | "date" | "tel" | "email" | "url" | "textarea" | "checkboxes" | "icon" | "checkbox" | "file" | "password";
   bucket?: "private-payment-proofs" | "private-expense-receipts"; // untuk type "file"
   options?: Option[];
   required?: boolean;
   value?: string;
   checked?: string[];
+  autoComplete?: string;
 };
 
 const opt = (o: Option) => (typeof o === "string" ? { value: o, label: o } : o);
@@ -77,7 +78,7 @@ export default function ActionForm({ action, fields = [], submit = "Simpan", dan
           {f.options.map(opt).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       );
-    return <input {...common} type={f.type ?? "text"} min={f.type === "number" ? 1 : undefined} />;
+    return <input {...common} type={f.type ?? "text"} min={f.type === "number" ? 1 : undefined} autoComplete={f.autoComplete} />;
   }
 
   return (

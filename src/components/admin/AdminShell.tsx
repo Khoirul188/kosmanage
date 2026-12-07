@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { logout } from "@/lib/admin/auth-actions";
-import { BarChart3, BedDouble, Building2, FileText, Inbox, KeyRound, LayoutDashboard, LogOut, Menu, Receipt, Settings, Sparkles, Users } from "lucide-react";
+import { BarChart3, BedDouble, Building2, FileText, Inbox, KeyRound, LayoutDashboard, LogOut, Menu, Receipt, Settings, Sparkles, UserCog, Users } from "lucide-react";
 
 const menu = [
   ["dashboard", "Dashboard", LayoutDashboard],
@@ -19,6 +19,7 @@ const menu = [
   ["pengeluaran", "Pengeluaran", FileText],
   ["laporan", "Laporan", BarChart3],
   ["pengaturan", "Pengaturan", Settings],
+  ["akun", "Akun", UserCog],
 ] as const;
 
 export default function AdminShell({ children, name, logo }: { children: React.ReactNode; name: string; logo: string }) {
